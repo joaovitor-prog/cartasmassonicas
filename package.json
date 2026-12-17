@@ -1,0 +1,13 @@
+{
+  "name": "caos-massonico",
+  "version": "2.0.0",
+  "description": "Jogo de cartas multiplayer peer-to-peer para o grupo Masson. Site estático para GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node test/engine.test.mjs",
+    "cards": "node scripts/cards.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "private": true
+}

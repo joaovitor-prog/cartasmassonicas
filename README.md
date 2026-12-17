@@ -1,0 +1,98 @@
+# Caos Massônico
+
+Jogo de cartas multiplayer em tempo real para o grupo. Uma pessoa cria a sala, as outras entram pelo celular com um código de 5 letras. Até 15 jogadores.
+
+É um site estático, publicado no GitHub Pages. Não existe servidor do jogo: o navegador de quem cria a sala roda as regras e os outros se conectam direto nele (WebRTC, via [PeerJS](https://peerjs.com)).
+
+## Publicar no GitHub Pages
+
+1. Crie um repositório no GitHub e envie este projeto para a branch `main`.
+2. No repositório, abra **Settings → Pages** e, em **Source**, escolha **GitHub Actions**.
+3. Pronto. A cada push na `main`, o workflow em `.github/workflows/pages.yml` roda os testes e publica a pasta `public/`. O endereço aparece na aba **Actions** e em **Settings → Pages** (algo como `https://seu-usuario.github.io/nome-do-repo/`).
+
+## Como funciona a conexão
+
+- **Quem cria a sala é o anfitrião.** O jogo inteiro roda no aparelho dele. Ele precisa deixar a aba aberta e a tela ligada até o fim (o jogo pede para a tela não apagar, quando o navegador permite).
+- **Se o anfitrião recarregar ou fechar a aba**, a partida pausa. Ao abrir o jogo de novo no mesmo aparelho, a sala volta de onde estava e os convidados reconectam sozinhos.
+- **Se um convidado cair**, ele volta pra mesma cadeira e com a mesma mão ao abrir o jogo de novo no mesmo aparelho.
+- **"Encerrar sala"** (botão do anfitrião) fecha a sala para todos.
+- Para os aparelhos se encontrarem, o jogo usa o servidor público gratuito do PeerJS. Ele só apresenta os aparelhos um ao outro: as jogadas vão direto de um aparelho pro outro.
+- **Redes móveis:** a maioria das conexões funciona, mas algumas operadoras de 4G/5G bloqueiam conexões diretas. Se alguém não conseguir entrar de jeito nenhum, conecte essa pessoa no Wi-Fi, ou configure um servidor TURN em `public/js/config.js` (Metered e Twilio têm plano grátis).
+
+## Testar no computador
+
+Precisa de [Node.js](https://nodejs.org) 20 ou mais novo, só para servir os arquivos e rodar os testes.
+
+```powershell
+npm start
+```
+
+Abre em `http://localhost:3000`. Para simular vários jogadores no mesmo computador, use endereços diferentes em cada aba, porque cada endereço guarda a própria sessão: `http://localhost:3000`, `http://127.0.0.1:3000` e `http://127.0.0.2:3000`.
+
+```powershell
+npm test
+```
+
+Roda as regras do jogo (o mesmo código que roda no navegador do anfitrião) por 8 rodadas e confere: só o anfitrião muda regras e começa, vetos, proteção de nome, carta inventada, jogada duplicada, juiz que tenta jogar, anonimato até a revelação, queda de conexão, rodada seguindo sem quem caiu, juiz sumido por 30 segundos, relógio, renegar a mão, fim de jogo, estatísticas, reinício e Oficina.
+
+```powershell
+npm run cards
+```
+
+Mostra a contagem de cartas por categoria e intensidade.
+
+## Como se joga
+
+1. Cada rodada tem um **Grão-Mestre** (o juiz). Ele lê a carta preta em voz alta.
+2. Os outros escolhem a carta branca mais engraçada. Algumas perguntas pedem duas cartas, na ordem.
+3. As respostas chegam embaralhadas e anônimas. O Grão-Mestre vira uma por uma e escolhe a melhor.
+4. Quem jogou leva o ponto. A mão é completada e o juiz passa para o próximo.
+5. Ganha quem chegar primeiro à meta de pontos definida no lobby.
+
+| Modo | O que muda |
+|---|---|
+| Clássico | Intensidade até 2, regras tradicionais |
+| Caos | Tudo liberado, eventos surpresa e o Fantasma |
+| Exposed | 80% das perguntas citam alguém da sala |
+| Sem Misericórdia | Só intensidade 2 e 3, com eventos |
+| Personalizado | O anfitrião escolhe categorias, intensidade, eventos, Fantasma e quanto das cartas é sobre o grupo |
+
+**Eventos:** rodada dobrada (vale 2 pontos), troca de mãos, dedo-duro (todas as autorias aparecem), roleta do Grão-Mestre (juiz sorteado) e o Fantasma (joga uma carta aleatória; se ele chegar na meta, todo mundo perde).
+
+**Limites de cada pessoa:** no lobby, cada jogador marca categorias que não quer ver. Ninguém sabe quem marcou, e a categoria some para a sala inteira. **Não me exponha** tira do monte as cartas com o nome da pessoa e impede que ela seja sorteada nas cartas `{P}`. Os dois valem também no meio da partida.
+
+## Cartas
+
+Dois pacotes vêm com o jogo:
+
+- **Massônico Base** (552 cartas): 11 categorias, intensidades 1 a 3.
+- **Sem Misericórdia** (194 cartas): só intensidade 3, com palavrão, sexo explícito, humor negro pesado, drogas, blasfêmia e roast cruel do grupo. Não aparece no modo Clássico. O anfitrião pode tirar o pacote no lobby.
+
+No total são 283 perguntas e 463 respostas, sendo 137 cartas sobre os integrantes. Os textos ficam em `public/js/engine/cards/`, e os nomes do grupo em `public/js/engine/roster.js`.
+
+### Oficina
+
+Em **Oficina de cartas**, na tela inicial: criar, editar e apagar cartas (as originais podem ser restauradas), criar e desativar pacotes, desligar categorias, exportar backup e importar pacotes em JSON.
+
+A Oficina e as estatísticas ficam salvas **no aparelho**. Quem cria a sala usa as cartas do próprio aparelho. Para levar cartas novas pra outro aparelho, baixe o backup na Oficina e importe no outro.
+
+Ao escrever cartas: `____` é a lacuna (duas lacunas pedem duas cartas), `{P}` vira um jogador da sala e `{P2}` vira outro. Cartas que citam um integrante pelo nome são detectadas automaticamente e respeitam o "Não me exponha".
+
+## Estrutura
+
+- `public/index.html`, `public/css/style.css`: página e visual.
+- `public/js/app.js`: telas (início, lobby, mesa, fim de jogo, regras).
+- `public/js/net.js`: conexão peer-to-peer. O anfitrião valida toda jogada dos convidados.
+- `public/js/engine/game.js`: regras do jogo.
+- `public/js/engine/deck.js`: monta os montes de cada sala e preenche `{P}`.
+- `public/js/engine/store.js`: armazenamento local (cartas, estatísticas, salas hospedadas, sessão).
+- `public/js/pages.js`, `public/js/engine/admin.js`: Oficina e estatísticas.
+- `public/js/config.js`: servidores STUN/TURN e servidor de apresentação do PeerJS.
+
+## Segurança e limites
+
+- Cada jogador recebe um segredo aleatório guardado no aparelho. É com ele que a reconexão funciona, e ninguém assume a cadeira de outro sem ele.
+- As respostas ficam só no aparelho do anfitrião até o Grão-Mestre revelar. A autoria só aparece depois da escolha.
+- Há limite de mensagens por conexão.
+- Quem tem o código entra na sala. Só compartilhe o código com o grupo.
+- Como o anfitrião roda o jogo, tecnicamente ele poderia inspecionar o próprio navegador e ver as respostas antes da revelação. Entre amigos, não deve ser um problema.
