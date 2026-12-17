@@ -38,7 +38,7 @@ for (let n = 1; n <= 8; n++) {
   const pick = r.q.pick;
   console.log(`\nRodada ${r.n}, juiz ${judge.name}${r.event ? ', evento ' + r.event : ''}`);
   console.log(`  P: ${r.q.text}`);
-  if (n === 1) throws(() => room.handle(judge.id, { t: 'play', cards: judge.hand.slice(0, pick).map(c => c.uid) }), 'Grão-Mestre não joga', 'juiz não joga');
+  if (n === 1) throws(() => room.handle(judge.id, { t: 'play', cards: judge.hand.slice(0, pick).map(c => c.uid) }), 'juiz não joga', 'juiz não joga');
   for (const p of ps) {
     if (p === judge) continue;
     const cards = p.hand.slice(0, pick).map(c => c.uid);
@@ -50,7 +50,7 @@ for (let n = 1; n <= 8; n++) {
   const v = view(ps.find(p => p !== judge));
   if (n === 1) {
     ok(v.round.subs.every(s => s.cards === null && s.author === null), 'respostas ocultas e anônimas antes de virar');
-    throws(() => room.handle(ps.find(p => p !== judge).id, { t: 'reveal', sub: '*' }), 'Só o Grão-Mestre', 'só o juiz revela');
+    throws(() => room.handle(ps.find(p => p !== judge).id, { t: 'reveal', sub: '*' }), 'Só o juiz', 'só o juiz revela');
     throws(() => room.handle(judge.id, { t: 'pick', sub: room.round.subs[0].id }), 'Revele', 'não escolhe antes de virar tudo');
   }
   room.handle(judge.id, { t: 'reveal', sub: '*' });

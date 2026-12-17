@@ -1,7 +1,7 @@
-// Peças visuais compartilhadas.
+// Componentes visuais compartilhados: carta, verso, avatar, logo, toasts e diálogo.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export const SIGIL = '<svg class="sigil" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square"><path d="M32 6 13 52M32 6l19 46M7 33l25 24 25-24"/></g><circle cx="32" cy="31" r="6" fill="currentColor"/></svg>';
+export const BRAND = 'Caos Entre Amigos';
 
 // Encaixa as respostas nas lacunas da pergunta.
 function adapt(fill, atStart) {
@@ -33,6 +33,15 @@ export function qHTML(text, fills = []) {
   return out;
 }
 
+// Logo de bilhete de resgate: cada letra recortada de um lugar diferente.
+export function logo(o = {}) {
+  const sub = o.sub === false ? '' : `<span class="logo-sub">entre amigos</span>`;
+  return `<span class="logo ${o.cls || ''}" ${o.label === false ? 'aria-hidden="true"' : `role="img" aria-label="${BRAND}"`}>
+    <span class="logo-tiles" aria-hidden="true"><i>C</i><i>A</i><i>O</i><i>S</i></span>${sub}</span>`;
+}
+
+const MINI = '<span class="mini-logo" aria-hidden="true"><i>C</i><i>A</i><i>O</i><i>S</i></span>';
+
 export function card(type, text, o = {}) {
   const tag = o.tag || 'div';
   const isQ = type === 'q';
@@ -41,16 +50,71 @@ export function card(type, text, o = {}) {
   return `<${tag} class="${cls}" ${o.attrs || ''}${tag === 'button' ? ' type="button"' : ''}>
     <span class="txt">${body}</span>
     ${o.order ? `<span class="order">${o.order}</span>` : ''}
-    <span class="foot"><span class="mark">Caos Massônico</span>${isQ && o.pick > 1 ? `<span class="pick">Escolha ${o.pick}</span>` : ''}</span>
+    <span class="foot">${MINI}${isQ && o.pick > 1 ? `<span class="pick">Escolha ${o.pick}</span>` : ''}</span>
   </${tag}>`;
 }
 
+export function cardBack() {
+  return `<div class="card back" aria-hidden="true"><span class="back-pattern"></span>${logo({ sub: false, label: false, cls: 'back-logo' })}</div>`;
+}
+
+// Avatar determinístico: a mesma pessoa tem sempre a mesma ficha.
+function hashStr(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+export function initials(name) {
+  const w = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  if (w.length > 1) return (w[0][0] + w[1][0]).toUpperCase();
+  return (w[0] || '?').slice(0, 2).toUpperCase();
+}
+export function avatar(name, o = {}) {
+  if (o.ghost) return `<span class="av av-ghost ${o.size || ''}" aria-hidden="true"><span>?</span></span>`;
+  const h = hashStr(String(name).toLowerCase());
+  const pat = h % 6, col = (h >>> 3) % 4, rot = ((h >>> 6) % 11) - 5;
+  return `<span class="av av-p${pat} av-c${col} ${o.size || ''}" style="--rot:${rot}deg" aria-hidden="true"><span>${esc(initials(name))}</span></span>`;
+}
+
+// ---------------------------------------------------------------- toasts
 export function toast(msg, err) {
   const box = document.getElementById('toasts');
+  if (!box) return;
   const el = document.createElement('div');
   el.className = 'toast' + (err ? ' err' : '');
-  el.textContent = msg;
+  el.setAttribute('role', err ? 'alert' : 'status');
+  el.innerHTML = `<i class="toast-ico" aria-hidden="true">${err ? '!' : ''}</i><span>${esc(msg)}</span>`;
   box.appendChild(el);
   while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => el.remove(), err ? 4200 : 3200);
+  const M = window.Motion;
+  if (M && !document.documentElement.classList.contains('reduce')) M.animate(el, { opacity: [0, 1], y: [16, 0], scale: [.96, 1] }, { type: 'spring', visualDuration: .3, bounce: .25 });
+  setTimeout(() => {
+    if (M && !document.documentElement.classList.contains('reduce')) M.animate(el, { opacity: 0, y: 8 }, { duration: .2 }).then(() => el.remove());
+    else el.remove();
+  }, err ? 4400 : 3200);
+}
+
+// ---------------------------------------------------------------- diálogo
+// ask({ title, text, ok, danger, input }) devolve true/false, ou o texto digitado.
+export function ask(o) {
+  return new Promise(resolve => {
+    const d = document.createElement('dialog');
+    d.className = 'modal';
+    d.innerHTML = `<form method="dialog" class="modal-box">
+      <h2>${esc(o.title)}</h2>
+      ${o.text ? `<p>${esc(o.text)}</p>` : ''}
+      ${o.input ? `<input class="input" name="v" maxlength="${o.max || 40}" value="${esc(o.value || '')}" placeholder="${esc(o.placeholder || '')}" required aria-label="${esc(o.title)}">` : ''}
+      <div class="modal-acts">
+        <button class="btn ghost" value="cancel" type="submit" formnovalidate>${esc(o.cancel || 'Cancelar')}</button>
+        <button class="btn ${o.danger ? 'danger-solid' : 'primary'}" value="ok" type="submit">${esc(o.ok || 'Confirmar')}</button>
+      </div></form>`;
+    document.body.appendChild(d);
+    const inp = d.querySelector('input');
+    d.addEventListener('close', () => {
+      const ok = d.returnValue === 'ok';
+      const v = inp ? inp.value.trim() : '';
+      d.remove();
+      resolve(o.input ? (ok && v ? v : null) : ok);
+    });
+    d.showModal();
+    const M = window.Motion;
+    if (M && !document.documentElement.classList.contains('reduce')) M.animate(d.querySelector('.modal-box'), { opacity: [0, 1], scale: [.94, 1], y: [12, 0] }, { type: 'spring', visualDuration: .28, bounce: .2 });
+    (inp || d.querySelector('[value=ok]')).focus();
+  });
 }

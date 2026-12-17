@@ -24,7 +24,7 @@ const EVENTS = {
   troca: { name: 'Troca de mãos', desc: 'Todo mundo passou a mão pro jogador ao lado.' },
   fantasma: { name: 'O Fantasma joga', desc: 'O Fantasma do Masson colocou uma carta na mesa.' },
   dedoduro: { name: 'Dedo-duro', desc: 'Depois da escolha, todas as autorias serão reveladas.' },
-  roleta: { name: 'Roleta do Grão-Mestre', desc: 'O juiz desta rodada foi sorteado.' },
+  roleta: { name: 'Roleta do juiz', desc: 'O juiz desta rodada foi sorteado.' },
 };
 
 const clampInt = (v, lo, hi, d) => { v = parseInt(v, 10); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -120,7 +120,7 @@ class Room {
     }
     this.onToast(`${p.name} ${why || 'saiu da sala'}.`);
     this.onKick(pid);
-    if (this.round && this.round.judgeId === pid && ['playing', 'judging'].includes(this.phase)) this.cancelRound('O Grão-Mestre saiu. Rodada anulada.');
+    if (this.round && this.round.judgeId === pid && ['playing', 'judging'].includes(this.phase)) this.cancelRound('O juiz saiu. Rodada anulada.');
     if (this.phase !== 'lobby' && this.phase !== 'over' && this.players.length < 2) this.endGame();
     this.check();
     this.touch();
@@ -248,7 +248,7 @@ class Room {
   submit(pid, uids, auto) {
     const r = this.round;
     if (this.phase !== 'playing' || !r) throw new Error('Não é hora de jogar cartas.');
-    if (pid === r.judgeId) throw new Error('O Grão-Mestre não joga cartas nesta rodada.');
+    if (pid === r.judgeId) throw new Error('O juiz não joga cartas nesta rodada.');
     if (!r.eligible.includes(pid)) throw new Error('Você entrou no meio da rodada. Joga na próxima.');
     if (r.subs.some(s => s.pid === pid)) throw new Error('Você já jogou nesta rodada.');
     const p = this.player(pid);
@@ -282,7 +282,7 @@ class Room {
 
   reveal(pid, subId) {
     const r = this.round;
-    if (this.phase !== 'judging' || pid !== r.judgeId) throw new Error('Só o Grão-Mestre revela as cartas.');
+    if (this.phase !== 'judging' || pid !== r.judgeId) throw new Error('Só o juiz revela as cartas.');
     const ids = subId === '*' ? r.subs.map(s => s.id) : [subId];
     for (const id of ids) if (r.subs.some(s => s.id === id) && !r.revealed.includes(id)) r.revealed.push(id);
     this.touch();
@@ -291,7 +291,7 @@ class Room {
   pick(pid, subId, auto) {
     const r = this.round;
     if (this.phase !== 'judging') throw new Error('Não é hora de escolher.');
-    if (!auto && pid !== r.judgeId) throw new Error('Só o Grão-Mestre escolhe.');
+    if (!auto && pid !== r.judgeId) throw new Error('Só o juiz escolhe.');
     if (!auto && r.revealed.length < r.subs.length) throw new Error('Revele todas as cartas antes de escolher.');
     const sub = r.subs.find(s => s.id === subId);
     if (!sub) throw new Error('Essa resposta não existe.');
@@ -385,7 +385,7 @@ class Room {
     if (!r) return;
     const judge = this.player(r.judgeId);
     if ((this.phase === 'playing' || this.phase === 'judging') && (!judge || (!judge.connected && now - judge.lastSeen > JUDGE_GRACE_MS))) {
-      return this.cancelRound('O Grão-Mestre sumiu. Rodada anulada, as cartas voltaram pra mão.');
+      return this.cancelRound('O juiz sumiu. Rodada anulada, as cartas voltaram pra mão.');
     }
     if (this.phase === 'playing' && r.deadline && now > r.deadline) {
       // o destino joga por quem estiver conectado e não jogou
@@ -404,7 +404,7 @@ class Room {
     if (this.phase === 'playing') this.check();
     if (this.phase === 'judging' && r.deadline && now > r.deadline && r.subs.length) {
       r.revealed = r.subs.map(s => s.id);
-      this.onToast('O Grão-Mestre demorou demais. O destino escolheu.');
+      this.onToast('O juiz demorou demais. O destino escolheu.');
       return this.pick(null, r.subs[randomInt(r.subs.length)].id, true);
     }
     if (this.phase === 'result' && now > r.resultUntil) this.afterResult();
@@ -450,7 +450,7 @@ class Room {
       case 'pick': return this.pick(pid, String(msg.sub || ''));
       case 'next':
         if (this.phase !== 'result') throw new Error('Ainda não.');
-        if (pid !== this.round.judgeId && !isHost) throw new Error('Só o Grão-Mestre ou o anfitrião avançam.');
+        if (pid !== this.round.judgeId && !isHost) throw new Error('Só o juiz ou o anfitrião avançam.');
         return this.afterResult();
       case 'mulligan': return this.mulligan(pid);
       case 'kick': hostOnly(); if (msg.pid === pid) throw new Error('Use "Sair da sala".'); return this.removePlayer(String(msg.pid), 'foi removido pelo anfitrião');

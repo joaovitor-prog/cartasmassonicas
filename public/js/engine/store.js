@@ -36,7 +36,7 @@ const DEFAULTS = () => ({
   customCards: [],
   overrides: {},
   packs: [
-    { id: 'base', name: 'Massônico Base', builtin: true, enabled: true },
+    { id: 'base', name: 'Pacote Base', builtin: true, enabled: true },
     { id: 'brutal', name: 'Sem Misericórdia', builtin: true, enabled: true },
   ],
   disabledCats: [],
@@ -54,6 +54,7 @@ function write(key, value) {
 
 export const data = Object.assign(DEFAULTS(), read(KEY, {}));
 for (const p of DEFAULTS().packs) if (!data.packs.find(x => x.id === p.id)) data.packs.push(p);
+{ const b = data.packs.find(x => x.id === 'base'); if (b && b.name === 'Massônico Base') b.name = 'Pacote Base'; }
 
 let timer = null;
 export function save() { clearTimeout(timer); timer = setTimeout(flush, 300); }

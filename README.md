@@ -1,4 +1,4 @@
-# Caos Massônico
+# Caos Entre Amigos
 
 Jogo de cartas multiplayer em tempo real para o grupo. Uma pessoa cria a sala, as outras entram pelo celular com um código de 5 letras. Até 15 jogadores.
 
@@ -41,11 +41,18 @@ npm run cards
 
 Mostra a contagem de cartas por categoria e intensidade.
 
+## Visual e efeitos
+
+- **Tipos:** Archivo (títulos, cartas e interface) e Instrument Serif itálico (textos de apoio).
+- **Cores:** preto, grafite, papel creme das cartas brancas e vermelho brasa (`#ff2238`) como destaque.
+- **Efeitos leves:** no rodapé da tela inicial e no menu do anfitrião dá pra trocar para "Efeitos leves", que desliga o 3D, a faixa do vencedor e os brilhos. Aparelhos fracos entram assim sozinhos. Quem usa "reduzir movimento" no sistema não recebe animações.
+- **Atualizar as bibliotecas:** depois de `npm install`, rode `npm run vendor` para copiar Motion, GSAP e Three.js de `node_modules` para `public/vendor/`.
+
 ## Como se joga
 
-1. Cada rodada tem um **Grão-Mestre** (o juiz). Ele lê a carta preta em voz alta.
+1. Cada rodada tem um **juiz**. Ele lê a carta preta em voz alta.
 2. Os outros escolhem a carta branca mais engraçada. Algumas perguntas pedem duas cartas, na ordem.
-3. As respostas chegam embaralhadas e anônimas. O Grão-Mestre vira uma por uma e escolhe a melhor.
+3. As respostas chegam embaralhadas e anônimas. O juiz vira uma por uma e escolhe a melhor.
 4. Quem jogou leva o ponto. A mão é completada e o juiz passa para o próximo.
 5. Ganha quem chegar primeiro à meta de pontos definida no lobby.
 
@@ -57,7 +64,7 @@ Mostra a contagem de cartas por categoria e intensidade.
 | Sem Misericórdia | Só intensidade 2 e 3, com eventos |
 | Personalizado | O anfitrião escolhe categorias, intensidade, eventos, Fantasma e quanto das cartas é sobre o grupo |
 
-**Eventos:** rodada dobrada (vale 2 pontos), troca de mãos, dedo-duro (todas as autorias aparecem), roleta do Grão-Mestre (juiz sorteado) e o Fantasma (joga uma carta aleatória; se ele chegar na meta, todo mundo perde).
+**Eventos:** rodada dobrada (vale 2 pontos), troca de mãos, dedo-duro (todas as autorias aparecem), roleta do juiz (juiz sorteado) e o Fantasma (joga uma carta aleatória; se ele chegar na meta, todo mundo perde).
 
 **Limites de cada pessoa:** no lobby, cada jogador marca categorias que não quer ver. Ninguém sabe quem marcou, e a categoria some para a sala inteira. **Não me exponha** tira do monte as cartas com o nome da pessoa e impede que ela seja sorteada nas cartas `{P}`. Os dois valem também no meio da partida.
 
@@ -65,7 +72,7 @@ Mostra a contagem de cartas por categoria e intensidade.
 
 Dois pacotes vêm com o jogo:
 
-- **Massônico Base** (552 cartas): 11 categorias, intensidades 1 a 3.
+- **Pacote Base** (552 cartas): 11 categorias, intensidades 1 a 3.
 - **Sem Misericórdia** (194 cartas): só intensidade 3, com palavrão, sexo explícito, humor negro pesado, drogas, blasfêmia e roast cruel do grupo. Não aparece no modo Clássico. O anfitrião pode tirar o pacote no lobby.
 
 No total são 283 perguntas e 463 respostas, sendo 137 cartas sobre os integrantes. Os textos ficam em `public/js/engine/cards/`, e os nomes do grupo em `public/js/engine/roster.js`.
@@ -80,8 +87,12 @@ Ao escrever cartas: `____` é a lacuna (duas lacunas pedem duas cartas), `{P}` v
 
 ## Estrutura
 
-- `public/index.html`, `public/css/style.css`: página e visual.
+- `public/index.html`, `public/css/style.css`: página e todo o visual (tokens de cor, tipografia, cartas, telas).
 - `public/js/app.js`: telas (início, lobby, mesa, fim de jogo, regras).
+- `public/js/ui.js`: peças reutilizáveis (logo, carta, verso, avatar, aviso, janela de confirmação).
+- `public/js/fx.js`: animações. Motion cuida das entradas, seleção, carta voando pra mesa e placar; GSAP cuida da distribuição da rodada e do anúncio do vencedor.
+- `public/js/hero3d.js`: as cartas em 3D da tela inicial (Three.js). Só carrega em tela grande com mouse e efeitos completos.
+- `public/vendor/`: cópias de Motion, GSAP e Three.js servidas pelo próprio site.
 - `public/js/net.js`: conexão peer-to-peer. O anfitrião valida toda jogada dos convidados.
 - `public/js/engine/game.js`: regras do jogo.
 - `public/js/engine/deck.js`: monta os montes de cada sala e preenche `{P}`.
@@ -92,7 +103,7 @@ Ao escrever cartas: `____` é a lacuna (duas lacunas pedem duas cartas), `{P}` v
 ## Segurança e limites
 
 - Cada jogador recebe um segredo aleatório guardado no aparelho. É com ele que a reconexão funciona, e ninguém assume a cadeira de outro sem ele.
-- As respostas ficam só no aparelho do anfitrião até o Grão-Mestre revelar. A autoria só aparece depois da escolha.
+- As respostas ficam só no aparelho do anfitrião até o juiz revelar. A autoria só aparece depois da escolha.
 - Há limite de mensagens por conexão.
 - Quem tem o código entra na sala. Só compartilhe o código com o grupo.
 - Como o anfitrião roda o jogo, tecnicamente ele poderia inspecionar o próprio navegador e ver as respostas antes da revelação. Entre amigos, não deve ser um problema.

@@ -1,13 +1,23 @@
 {
-  "name": "caos-massonico",
+  "name": "caos-entre-amigos",
   "version": "2.0.0",
-  "description": "Jogo de cartas multiplayer peer-to-peer para o grupo Masson. Site estático para GitHub Pages.",
+  "description": "Jogo de cartas multiplayer peer-to-peer entre amigos. Site estático para GitHub Pages.",
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.js",
     "test": "node test/engine.test.mjs",
-    "cards": "node scripts/cards.mjs"
+    "cards": "node scripts/cards.mjs",
+    "vendor": "node scripts/vendor.mjs"
   },
-  "engines": { "node": ">=20" },
-  "private": true
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true,
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "motion": "^15.0.3",
+    "three": "^0.187.0"
+  }
 }
