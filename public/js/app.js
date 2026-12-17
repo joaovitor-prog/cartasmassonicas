@@ -53,7 +53,8 @@ function loadingOverlay(text) {
   if (!el) {
     el = document.createElement('div');
     el.id = 'loading'; el.className = 'loading'; el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="loading-box"><div class="shuffle" aria-hidden="true">${cardBack()}${cardBack()}${cardBack()}</div><p></p><span class="note">Isso leva poucos segundos.</span></div>`;
+    el.innerHTML = `<div class="loading-box"><div class="shuffle" aria-hidden="true">${cardBack()}${cardBack()}${cardBack()}</div><p></p><button class="btn ghost small" type="button" data-cancel>Cancelar e voltar ao início</button></div>`;
+    el.querySelector('[data-cancel]').addEventListener('click', () => { net.close(); session.clear(); S.state = null; S.busy = null; loadingOverlay(null); render(); });
     document.body.appendChild(el);
   }
   el.querySelector('p').textContent = text;
@@ -438,7 +439,7 @@ function lobbyView(st) {
       <div class="start-bar">
         ${host ? `<button class="btn primary big" data-act="start" ${missing ? 'disabled' : ''}>Começar partida</button>` : ''}
         <p>${host
-          ? (missing ? `Faltam ${missing} para começar. ` : 'Todo mundo dentro? Começa quando quiser. ') + 'Deixe esta aba aberta e a tela ligada: a sala roda no seu aparelho.'
+          ? (missing ? `Faltam ${missing} para começar. ` : 'Todo mundo dentro? Começa quando quiser. ') + 'Quem cair volta pra mesma cadeira ao abrir o jogo de novo.'
           : '<span class="wait-pulse"><i></i><i></i><i></i></span>Esperando o anfitrião começar.'}${st.vetoCount ? ` ${st.vetoCount} ${st.vetoCount > 1 ? 'pessoas bloquearam' : 'pessoa bloqueou'} alguma categoria.` : ''}</p>
       </div>
     </section>
@@ -679,7 +680,7 @@ function rulesPage() {
         <p>Rodada dobrada vale 2 pontos. Na troca de mãos, todos passam a mão para o lado. No dedo-duro, todas as autorias aparecem no fim. Na roleta, o juiz é sorteado. O Fantasma joga uma carta aleatória; se ele chegar na meta, todo mundo perde.</p></div>
       <div class="panel"><h2>Renegar a mão</h2><p>Uma vez por partida você pode jogar a mão inteira fora e pegar cartas novas.</p></div>
       <div class="panel"><h2>Limites</h2><p>No lobby, cada pessoa marca as categorias que não quer ver. Ninguém sabe quem marcou. "Não me exponha" tira do monte as cartas com o seu nome. Isso vale também no meio da partida.</p></div>
-      <div class="panel"><h2>Quem cria a sala</h2><p>A sala roda no aparelho de quem criou. Deixe a aba aberta e a tela ligada até o fim. Se a aba fechar, a partida para; abra o jogo de novo no mesmo aparelho e ela volta de onde estava, e os outros reconectam sozinhos.</p></div>
+      <div class="panel"><h2>Conexão</h2><p>A sala fica no servidor do jogo, não no celular de ninguém. Se a internet de alguém cair ou a tela apagar, a partida segue e a pessoa volta pra mesma cadeira, com a mesma mão, ao abrir o jogo de novo. Quem criou a sala pode sair e voltar sem derrubar ninguém.</p></div>
       <div class="panel"><h2>Caiu a conexão?</h2><p>Abra o jogo de novo no mesmo aparelho. Você volta para a mesma cadeira com a mesma mão. Se o juiz sumir por 30 segundos, a rodada é anulada e as cartas voltam.</p></div>
       <div class="panel"><h2>Cartas e estatísticas</h2><p>A Oficina e as estatísticas ficam salvas no aparelho. Quem cria a sala usa as cartas do próprio aparelho. Para levar cartas novas para outro aparelho, baixe o backup na Oficina e importe lá.</p></div>
     </div>
@@ -873,6 +874,7 @@ setInterval(tickClock, 250);
 window.addEventListener('hashchange', () => { S.sheet = false; render(); });
 S.catalog = localCatalog();
 render();
+net.warmUp();
 net.resume();
 
 export { S, render };

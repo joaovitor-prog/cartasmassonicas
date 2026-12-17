@@ -1,19 +1,23 @@
 {
   "name": "caos-entre-amigos",
   "version": "2.0.0",
-  "description": "Jogo de cartas multiplayer peer-to-peer entre amigos. Site estático para GitHub Pages.",
+  "description": "Jogo de cartas multiplayer entre amigos. Página no GitHub Pages, servidor WebSocket no Render.",
   "type": "module",
   "scripts": {
-    "start": "node scripts/serve.js",
-    "test": "node test/engine.test.mjs",
+    "start": "node server/index.mjs",
+    "test": "node test/engine.test.mjs && node test/server.test.mjs",
     "cards": "node scripts/cards.mjs",
-    "vendor": "node scripts/vendor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "start:static": "node scripts/serve.js"
   },
   "engines": {
     "node": ">=20"
   },
   "private": true,
   "dependencies": {
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "gsap": "^3.15.1",

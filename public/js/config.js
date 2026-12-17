@@ -1,16 +1,11 @@
-// Configuração de rede. Normalmente não precisa mexer.
+// Onde fica o servidor do jogo.
+// Quando a página é aberta pelo próprio servidor (npm start, ou o endereço do Render),
+// ela usa o mesmo endereço. No GitHub Pages ela fala com o servidor do Render abaixo.
+// Se o Render der outro nome ao serviço, troque o endereço aqui.
+export const RENDER_URL = 'https://caos-entre-amigos.onrender.com';
 
-// Servidores STUN ajudam os aparelhos a se acharem pela internet.
-// Se alguém em 4G/5G não conseguir entrar, adicione um servidor TURN aqui
-// (ex.: uma conta gratuita da Metered ou Twilio):
-//   { urls: 'turn:SEU_HOST:3478', username: 'usuario', credential: 'senha' }
-export const ICE_SERVERS = [
-  { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:global.stun.twilio.com:3478' },
-];
+const sameOrigin = !/github\.io$/.test(location.hostname);
+const base = sameOrigin ? location.origin : RENDER_URL;
 
-// Servidor que apresenta os aparelhos (só troca os dados de conexão, as jogadas não passam por ele).
-// Vazio = servidor público gratuito do PeerJS (0.peerjs.com).
-// Para usar o seu: { host: 'meu-peerserver.onrender.com', port: 443, path: '/', secure: true }
-export const PEER_SERVER = {};
+export const HTTP_URL = base;
+export const WS_URL = base.replace(/^http/, 'ws') + '/ws';

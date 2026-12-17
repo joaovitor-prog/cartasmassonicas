@@ -1,39 +1,50 @@
 # Caos Entre Amigos
 
-Jogo de cartas multiplayer em tempo real para o grupo. Uma pessoa cria a sala, as outras entram pelo celular com um código de 5 letras. Até 15 jogadores.
+Jogo de cartas multiplayer em tempo real para o grupo. Uma pessoa cria a sala, as outras entram pelo celular com um código de 5 letras. Até 15 jogadores, cada um na sua rede (Wi-Fi, 4G, 5G).
 
-É um site estático, publicado no GitHub Pages. Não existe servidor do jogo: o navegador de quem cria a sala roda as regras e os outros se conectam direto nele (WebRTC, via [PeerJS](https://peerjs.com)).
+- **Página:** GitHub Pages (`public/`).
+- **Servidor:** Node com WebSocket no Render (`server/index.mjs`). Guarda as salas, valida cada jogada e manda para cada jogador só o que ele pode ver. As regras são o mesmo arquivo que a página usa (`public/js/engine/game.js`).
 
-## Publicar no GitHub Pages
+## Publicar o servidor no Render
 
-1. Crie um repositório no GitHub e envie este projeto para a branch `main`.
-2. No repositório, abra **Settings → Pages** e, em **Source**, escolha **GitHub Actions**.
-3. Pronto. A cada push na `main`, o workflow em `.github/workflows/pages.yml` roda os testes e publica a pasta `public/`. O endereço aparece na aba **Actions** e em **Settings → Pages** (algo como `https://seu-usuario.github.io/nome-do-repo/`).
+1. Entre em [render.com](https://render.com) com a conta do GitHub.
+2. **New → Blueprint** e escolha este repositório. O Render lê o `render.yaml` e cria o serviço `caos-entre-amigos` no plano grátis.
+3. Quando terminar, copie o endereço do serviço (algo como `https://caos-entre-amigos.onrender.com`). Se for diferente desse, troque `RENDER_URL` em `public/js/config.js` e faça push.
+4. A cada push na `main`, o Render publica o servidor de novo e o GitHub publica a página.
+
+O endereço do Render também abre o jogo direto, sem passar pelo GitHub Pages.
+
+**Plano grátis:** o servidor dorme depois de 15 minutos sem ninguém jogando. A primeira pessoa que abrir o jogo espera até um minuto ("Acordando o servidor…"). Durante a partida ele não dorme. Se o servidor reiniciar, as salas abertas se perdem; partidas em andamento só são afetadas se isso acontecer no meio delas (por exemplo, num push novo).
+
+## Publicar a página no GitHub Pages
+
+Em **Settings → Pages**, **Source** em **GitHub Actions**. A cada push na `main`, o workflow em `.github/workflows/pages.yml` roda os testes e publica `public/`.
 
 ## Como funciona a conexão
 
-- **Quem cria a sala é o anfitrião.** O jogo inteiro roda no aparelho dele. Ele precisa deixar a aba aberta e a tela ligada até o fim (o jogo pede para a tela não apagar, quando o navegador permite).
-- **Se o anfitrião recarregar ou fechar a aba**, a partida pausa. Ao abrir o jogo de novo no mesmo aparelho, a sala volta de onde estava e os convidados reconectam sozinhos.
-- **Se um convidado cair**, ele volta pra mesma cadeira e com a mesma mão ao abrir o jogo de novo no mesmo aparelho.
-- **"Encerrar sala"** (botão do anfitrião) fecha a sala para todos.
-- Para os aparelhos se encontrarem, o jogo usa o servidor público gratuito do PeerJS. Ele só apresenta os aparelhos um ao outro: as jogadas vão direto de um aparelho pro outro.
-- **Redes móveis:** a maioria das conexões funciona, mas algumas operadoras de 4G/5G bloqueiam conexões diretas. Se alguém não conseguir entrar de jeito nenhum, conecte essa pessoa no Wi-Fi, ou configure um servidor TURN em `public/js/config.js` (Metered e Twilio têm plano grátis).
+- A sala fica no servidor, não no celular de ninguém. Quem criou pode fechar a aba ou a tela apagar: a partida segue.
+- Se alguém cair, volta pra mesma cadeira e com a mesma mão ao abrir o jogo de novo no mesmo aparelho.
+- Se a sala não existir mais, o jogo avisa e volta para a tela inicial. Em qualquer espera há o botão "Cancelar e voltar ao início".
+- **"Encerrar sala"** (anfitrião) fecha a sala para todos. Salas vazias somem sozinhas depois de 6 horas.
 
 ## Testar no computador
 
-Precisa de [Node.js](https://nodejs.org) 20 ou mais novo, só para servir os arquivos e rodar os testes.
+Precisa de [Node.js](https://nodejs.org) 20 ou mais novo.
 
+```powershell
+npm install
+```
 ```powershell
 npm start
 ```
 
-Abre em `http://localhost:3000`. Para simular vários jogadores no mesmo computador, use endereços diferentes em cada aba, porque cada endereço guarda a própria sessão: `http://localhost:3000`, `http://127.0.0.1:3000` e `http://127.0.0.2:3000`.
+Abre em `http://localhost:3000` (página e servidor juntos). Para simular vários jogadores no mesmo computador, use endereços diferentes em cada aba, porque cada endereço guarda a própria sessão: `http://localhost:3000`, `http://127.0.0.1:3000` e `http://127.0.0.2:3000`.
 
 ```powershell
 npm test
 ```
 
-Roda as regras do jogo (o mesmo código que roda no navegador do anfitrião) por 8 rodadas e confere: só o anfitrião muda regras e começa, vetos, proteção de nome, carta inventada, jogada duplicada, juiz que tenta jogar, anonimato até a revelação, queda de conexão, rodada seguindo sem quem caiu, juiz sumido por 30 segundos, relógio, renegar a mão, fim de jogo, estatísticas, reinício e Oficina.
+Roda as regras do jogo por 8 rodadas e depois sobe o servidor de verdade com vários clientes: criar e entrar, código errado, jogada duplicada, anonimato, queda e volta com a mesma mão, segredo errado, anfitrião saindo e voltando, estatísticas e encerramento.
 
 ```powershell
 npm run cards
@@ -81,7 +92,7 @@ No total são 283 perguntas e 463 respostas, sendo 137 cartas sobre os integrant
 
 Em **Oficina de cartas**, na tela inicial: criar, editar e apagar cartas (as originais podem ser restauradas), criar e desativar pacotes, desligar categorias, exportar backup e importar pacotes em JSON.
 
-A Oficina e as estatísticas ficam salvas **no aparelho**. Quem cria a sala usa as cartas do próprio aparelho. Para levar cartas novas pra outro aparelho, baixe o backup na Oficina e importe no outro.
+A Oficina e as estatísticas ficam salvas **no aparelho**. Quem cria a sala leva as cartas da própria Oficina para ela, e as estatísticas da partida voltam para o aparelho de quem criou. Para levar cartas novas pra outro aparelho, baixe o backup na Oficina e importe no outro.
 
 Ao escrever cartas: `____` é a lacuna (duas lacunas pedem duas cartas), `{P}` vira um jogador da sala e `{P2}` vira outro. Cartas que citam um integrante pelo nome são detectadas automaticamente e respeitam o "Não me exponha".
 
@@ -93,17 +104,18 @@ Ao escrever cartas: `____` é a lacuna (duas lacunas pedem duas cartas), `{P}` v
 - `public/js/fx.js`: animações. Motion cuida das entradas, seleção, carta voando pra mesa e placar; GSAP cuida da distribuição da rodada e do anúncio do vencedor.
 - `public/js/hero3d.js`: as cartas em 3D da tela inicial (Three.js). Só carrega em tela grande com mouse e efeitos completos.
 - `public/vendor/`: cópias de Motion, GSAP e Three.js servidas pelo próprio site.
-- `public/js/net.js`: conexão peer-to-peer. O anfitrião valida toda jogada dos convidados.
+- `server/index.mjs`: servidor (página, WebSocket, salas, validação). Cada sala usa as cartas de quem a criou.
+- `public/js/net.js`: conexão com o servidor, reconexão automática e volta pra mesma cadeira.
 - `public/js/engine/game.js`: regras do jogo.
 - `public/js/engine/deck.js`: monta os montes de cada sala e preenche `{P}`.
 - `public/js/engine/store.js`: armazenamento local (cartas, estatísticas, salas hospedadas, sessão).
 - `public/js/pages.js`, `public/js/engine/admin.js`: Oficina e estatísticas.
-- `public/js/config.js`: servidores STUN/TURN e servidor de apresentação do PeerJS.
+- `public/js/config.js`: endereço do servidor no Render.
+- `render.yaml`: configuração do serviço no Render.
 
 ## Segurança e limites
 
 - Cada jogador recebe um segredo aleatório guardado no aparelho. É com ele que a reconexão funciona, e ninguém assume a cadeira de outro sem ele.
-- As respostas ficam só no aparelho do anfitrião até o juiz revelar. A autoria só aparece depois da escolha.
-- Há limite de mensagens por conexão.
+- As respostas ficam só no servidor até o juiz revelar. A autoria só aparece depois da escolha.
+- Há limite de mensagens por conexão e de tamanho por mensagem.
 - Quem tem o código entra na sala. Só compartilhe o código com o grupo.
-- Como o anfitrião roda o jogo, tecnicamente ele poderia inspecionar o próprio navegador e ver as respostas antes da revelação. Entre amigos, não deve ser um problema.

@@ -1,0 +1,13 @@
+# Servidor do Caos Entre Amigos no Render (plano grátis).
+# No Render: New > Blueprint > escolha este repositório. Ele lê este arquivo.
+services:
+  - type: web
+    name: caos-entre-amigos
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
