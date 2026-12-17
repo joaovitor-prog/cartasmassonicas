@@ -6,7 +6,7 @@ export const SIGIL = '<svg class="sigil" viewBox="0 0 64 64" aria-hidden="true">
 // Encaixa as respostas nas lacunas da pergunta.
 function adapt(fill, atStart) {
   let f = String(fill).trim().replace(/[.!]+$/, '');
-  if (!atStart && /^[A-ZÀ-Ú][a-zà-ú]/.test(f) && !/^(O|A|Os|As)\s[A-ZÀ-Ú]/.test(f)) {
+  if (!atStart && /^[A-ZÀ-Ú]([a-zà-ú]|\s)/.test(f)) {
     // "Um áudio..." vira "um áudio..." no meio da frase, mas nomes próprios ficam
     const first = f.split(/\s/)[0];
     const common = /^(Um|Uma|Uns|Umas|O|A|Os|As|Ser|Ter|Fazer|Ficar|Dar|Pedir|Mandar|Chorar|Dormir|Usar|Fingir|Voltar|Ir|Ver|Cantar|Pagar|Abrir|Rir|Errar|Vender|Viver|Morrer|Transar|Gemer|Gozar|Sentar|Ouvir|Contar|Curtir|Visualizar|Falar|Aparecer|Elogiar|Levar|Votar|Trocar|Stalkear|Conhecer|Culpar|Responder|Tropeçar|Discursar|Ensaiar|Postar|Explicar|Desistir|Achar|Perder|Lavar|Pegar|Esquecer|Fazer|Medir|Broxar|Durar|Ressuscitar|Brigar|Reencarnar|Rezar|Expulsar|Uma?)$/;
